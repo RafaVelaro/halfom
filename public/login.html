@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halfom</title>
+<meta name="theme-color" content="#f7f7f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f6,#0f1113);--ink:light-dark(#111111,#f2f2f0);--mut:light-dark(#6e6e73,#9aa0a8);--glass:light-dark(#ffffff,#16191c);--line:light-dark(#e8e8e6,#262a2f);--r:light-dark(#4f8a6c,#8fd3b6);--e:light-dark(#5a66a3,#b4b9f0);--no:light-dark(#a33a2f,#f0a49a)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.card{width:100%;max-width:400px;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:34px 28px 28px;text-align:center}
+.mark{width:56px;height:56px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(90deg,var(--r) 50%,var(--e) 50%)}
+h1{font-size:32px;font-weight:600;letter-spacing:-.03em;margin:0}
+p{color:var(--mut);margin:10px 0 26px}
+.g{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font:inherit;font-weight:600;font-size:16px;text-decoration:none}
+.g:hover{opacity:.9}.g:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.g svg{width:20px;height:20px;background:#fff;border-radius:50%;padding:2px}
+.err{color:var(--no);font-size:14px;margin:16px 0 0;min-height:1em}
+.fine{font-size:13px;color:var(--mut);margin:18px 0 0}
+.lang{display:flex;gap:4px;margin-top:22px}
+.lang button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="mark" aria-hidden="true"></div>
+  <h1>Halfom</h1>
+  <p id="sub">Who has Kayo and Denver, and every change you agree on.</p>
+  <a class="g" href="/api/auth/login" id="go"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span id="btn">Sign in with Google</span></a>
+  <div class="err" id="err" role="alert" aria-live="polite"></div>
+  <div class="fine" id="fine">Google asks if Halfom may add agreed changes to your calendar. Say yes, so they show up there by themselves.</div>
+</main>
+<div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="nl">NL</button><button data-l="pt">PT</button></div>
+<script>
+const T={
+ en:{sub:"Who has Kayo and Denver, and every change you agree on.",btn:"Sign in with Google",fine:"Google asks if Halfom may add agreed changes to your calendar. Say yes, so they show up there by themselves.",
+   e:{notinvited:"This Google account isn't part of this planner. Sign in with the email you were invited with.",nocalendar:"Please tick the calendar box on Google's screen, then try again.",cancelled:"Sign-in was cancelled. Try again whenever you're ready.",expired:"That took a little long. Please try again.",noemail:"Google didn't share a verified email. Please try another account."}},
+ nl:{sub:"Bij wie Kayo en Denver zijn, en elke wijziging die jullie afspreken.",btn:"Inloggen met Google",fine:"Google vraagt of Halfom afgesproken wijzigingen in je agenda mag zetten. Zeg ja, dan komen ze er vanzelf in.",
+   e:{notinvited:"Dit Google-account hoort niet bij deze planner. Log in met het mailadres waarmee je bent uitgenodigd.",nocalendar:"Vink op het scherm van Google ook de agenda aan en probeer het opnieuw.",cancelled:"Inloggen is afgebroken. Probeer het gerust opnieuw.",expired:"Dat duurde even te lang. Probeer het opnieuw.",noemail:"Google gaf geen bevestigd mailadres. Probeer een ander account."}},
+ pt:{sub:"Com quem estão o Kayo e o Denver, e cada mudança que vocês combinam.",btn:"Entrar com Google",fine:"O Google pergunta se o Halfom pode colocar as mudanças combinadas na sua agenda. Diga sim, para que apareçam lá sozinhas.",
+   e:{notinvited:"Esta conta Google não faz parte deste planner. Entre com o e-mail com que você foi convidado.",nocalendar:"Marque também a agenda na tela do Google e tente de novo.",cancelled:"O login foi cancelado. Tente de novo quando quiser.",expired:"Demorou um pouco. Tente de novo.",noemail:"O Google não enviou um e-mail confirmado. Tente outra conta."}}};
+let L;try{L=localStorage.getItem("kp-lang")}catch(_){}
+L=T[L]?L:({nl:"nl",pt:"pt"})[(navigator.language||"en").slice(0,2)]||"en";
+const code=new URLSearchParams(location.search).get("e");
+function draw(){const t=T[L];document.documentElement.lang=L;for(const k of["sub","btn","fine"])document.getElementById(k).textContent=t[k];
+  document.getElementById("err").textContent=code&&t.e[code]?t.e[code]:"";
+  for(const b of document.querySelectorAll(".lang button"))b.setAttribute("aria-pressed",String(b.dataset.l===L))}
+document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;L=b.dataset.l;try{localStorage.setItem("kp-lang",L)}catch(_){}draw()});
+draw();
+</script>
+</body>
+</html>

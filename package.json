@@ -1,0 +1,13 @@
+{
+  "name": "halfom",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/api.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "jose": "^5.9.0"
+  }
+}

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halfom</title>
+<meta name="theme-color" content="#f7f7f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Halfom">
+<script src="/shim.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f6,#0f1113);--ink:light-dark(#111111,#f2f2f0);--mut:light-dark(#86868b,#7d828a);--glass:light-dark(#ffffff,#16191c);--line:light-dark(#e8e8e6,#262a2f);--soft:light-dark(#fafafa,#1c1f23);--r:light-dark(#4f8a6c,#8fd3b6);--rt:light-dark(#eef4f0,#16302a);--rk:light-dark(#2f5d46,#8fd3b6);--e:light-dark(#5a66a3,#b4b9f0);--et:light-dark(#eef0f7,#22253d);--ek:light-dark(#3b4778,#b4b9f0);--p:light-dark(#c98a2b,#e0b062);--pt:light-dark(#fbf3e6,#3a2d17);--pk:light-dark(#8a5a12,#e9c27f);--no:light-dark(#b23b3b,#f09595)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:16px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--glass);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:500;font-size:14px}
+button:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.pri:hover{opacity:.88}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;min-height:42px;width:100%}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.mut{color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:999px;font-weight:500}
+.cR{background:var(--rt);color:var(--rk)}.cE{background:var(--et);color:var(--ek)}.cP{background:var(--pt);color:var(--pk)}.cN{background:light-dark(#fcebeb,#4a1616);color:var(--no)}.cG{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+header h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.03em}
+.lang{display:flex;gap:4px;padding:4px}
+.lang button{min-height:34px;padding:4px 10px;border:0;background:transparent;font-size:13px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lang button{border-radius:8px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stats .chip{font-size:14px;padding:6px 12px}
+</style>
+<header>
+  <div>
+    <h1 id="hi">Good evening</h1>
+    <p class="mut" id="sub" style="margin:8px 0 0">Halfom</p>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <div class="lang glass" role="group" aria-label="Language">
+      <button data-l="en">EN</button><button data-l="nl">NL</button><button data-l="pt">PT</button>
+    </div>
+    <div class="lang glass theme" role="group" aria-label="Theme">
+      <button data-th="light" aria-label="Light"><i class="ti ti-sun" aria-hidden="true"></i></button><button data-th="auto" data-t="auto">Auto</button><button data-th="dark" aria-label="Dark"><i class="ti ti-moon" aria-hidden="true"></i></button>
+    </div>
+    <button class="pri" id="newBtn"><i class="ti ti-plus" aria-hidden="true"></i> <span data-t="newReq">New request</span></button>
+  </div>
+</header>
+
+
+<style>
+#overview{display:grid;gap:12px;margin-bottom:22px}
+.now{padding:20px 22px;display:block}
+.nowTop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.wkNav{display:flex;align-items:center;gap:6px;margin:18px 0 10px;font-size:14px;font-weight:600}
+.wkNav button{min-height:32px;padding:4px 12px;font-size:13px}
+#wkPrev,#wkNext{font-size:20px;line-height:1;padding:2px 12px}
+.wkScroll{overflow-x:auto;scroll-snap-type:x mandatory}
+.wkCols{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:8px}
+.dc{border-radius:12px;padding:8px 9px 10px;min-height:124px;scroll-snap-align:start}
+.dc.R{background:var(--rt)}.dc.E{background:var(--et)}.dc.tod{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dc .dh{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mut)}
+.dc .dh b{font-size:18px}.dc.R .dh b{color:var(--rk)}.dc.E .dh b{color:var(--ek)}
+.dc .it{font-size:12px;line-height:1.3;margin-top:7px;overflow-wrap:anywhere}
+.dc .it span{display:block;color:var(--mut);font-variant-numeric:tabular-nums}
+.dc .it.ho{font-weight:600}
+.wkNav{flex-wrap:wrap}
+.lang.vseg button{min-height:30px;font-size:12px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));gap:4px}
+.mh{font-size:12px;color:var(--mut);padding:2px 4px}
+.mc{border-radius:9px;padding:5px 6px;min-height:76px;cursor:pointer;font-size:11px;line-height:1.3;overflow:hidden}
+.mc.R{background:var(--rt)}.mc.E{background:var(--et)}.mc.out{opacity:.45}.mc.tod{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.mc b{display:block;font-size:13px}.mc.R b{color:var(--rk)}.mc.E b{color:var(--ek)}
+.mc i{font-style:normal;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc i.ho{font-weight:600}
+.dc{cursor:pointer}
+.dview .dwho{font-size:15px;margin:4px 0 8px}
+.dview .drow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.dview .drow .tm{color:var(--mut);font-variant-numeric:tabular-nums}.dview .drow.ho{font-weight:600}
+.dreqs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.dreq{display:flex;align-items:center;gap:8px;text-align:left;width:100%}
+.dreq i{margin-left:auto;color:var(--mut)}
+#pop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#pop[hidden]{display:none}
+.popc{width:min(520px,100%);max-height:85vh;overflow:auto;padding:18px 20px;background:var(--glass)}
+
+.now .who{font-size:clamp(38px,6vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1.05;margin:2px 0 4px}
+.wk7{display:grid;grid-template-columns:repeat(7,44px);gap:6px;text-align:center;font-size:12px;color:var(--mut)}
+.wk7 b{display:block;margin-top:4px;padding:10px 0;border-radius:10px;font-size:15px;font-weight:600}
+.wk7 b.R{background:var(--rt);color:var(--rk)}.wk7 b.E{background:var(--et);color:var(--ek)}.wk7 b.tod{box-shadow:inset 0 0 0 1.5px var(--ink)}
+@media(max-width:520px){.wk7{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{padding:16px 18px;text-align:left;display:block;width:100%;font-weight:400}
+.card .lb{font-size:13px;color:var(--mut);margin:0 0 6px}
+.card .v{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+.card .s{font-size:13px;color:var(--mut);margin:6px 0 0}
+button.card:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.agd{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.agd:first-child{border-top:0}
+.agd .dl{font-size:14px;font-weight:600}
+.agd .pill{display:inline-block;font-size:12px;font-weight:600;border-radius:7px;padding:2px 8px;margin-top:4px}
+.agi{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:2px 0}
+.agi i{color:var(--mut);font-size:16px;flex:none;position:relative;top:2px}
+.agi .tm{color:var(--mut);min-width:44px;font-variant-numeric:tabular-nums;flex:none}
+.agi.ho{font-weight:600}
+.banner{margin-top:10px;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--pt);color:var(--pk);display:inline-block}
+@media(max-width:520px){.agd{grid-template-columns:72px minmax(0,1fr)}}
+</style>
+<section id="overview" aria-label="Overview">
+  <div class="now glass">
+    <div class="nowTop">
+      <div><p class="mut" style="margin:0;font-size:14px" data-t="boysWith">The boys are with</p><p class="who" id="nowWho">–</p><p class="mut" style="margin:0;font-size:14px" id="nowLine"></p></div>
+      <div id="agBanner"></div>
+    </div>
+    <div class="wkNav"><button id="wkPrev" aria-label="Previous week">‹</button><span id="wkLabel"></span><button id="wkNext" aria-label="Next week">›</button><button id="wkToday" data-t="today">Today</button><div class="lang vseg glass" role="group" aria-label="View" style="margin-left:auto"><button data-v="day" data-t="vDay">Day</button><button data-v="week" data-t="vWeek">Week</button><button data-v="month" data-t="vMonth">Month</button></div></div><p class="mut" id="wkMsg" style="font-size:12px;margin:0 0 6px"></p>
+    <div id="nowWeek"></div>
+  </div>
+  <div class="cards">
+    <button class="card glass" id="cardAct"><p class="lb" data-t="openActions">Open actions</p><p class="v" id="cardActN">0</p><p class="s" id="cardActS"></p></button>
+    <div class="card glass"><p class="lb" id="cardNightsL">Nights</p><p class="v" style="font-size:26px" id="cardNights"></p><div id="cardNightsBar" style="display:flex;gap:3px;margin-top:10px"></div></div>
+    <button class="card glass" id="cardHol"><p class="lb" data-t="nextHol">Next holiday</p><p class="v" style="font-size:20px" id="cardHolT"></p><p class="s" id="cardHolS"></p></button>
+  </div>
+</section>
+
+<style>
+#formBox{padding:20px;margin-bottom:18px}
+.seg{display:grid;grid-template-columns:120px repeat(2,minmax(0,1fr)) 44px;gap:8px;align-items:end;margin-bottom:8px}
+.seg label,.fl{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.dt{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.err{color:var(--no);font-size:13px;min-height:18px;margin:6px 0 0}
+@media(max-width:640px){.seg{grid-template-columns:1fr 44px}.seg>div:nth-child(2),.seg>div:nth-child(3){grid-column:1/-1}}
+</style>
+<section id="formBox" class="glass" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+    <h2 style="font-size:22px" id="formTitle">New change request</h2>
+    <button id="formClose" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button>
+  </div>
+  <label class="fl" for="fTitle" data-t="name">Name</label>
+  <input id="fTitle" placeholder="Elo New York">
+  <p class="fl" style="margin:14px 0 6px" data-t="who">Who has the boys</p>
+  <div id="segs"></div>
+  <button id="addSeg" style="margin-top:2px"><i class="ti ti-plus" aria-hidden="true"></i> <span data-t="addSeg">Add another part</span></button>
+  <div class="grid2">
+    <div><label class="fl" for="fBso">BSO</label>
+      <select id="fBso"><option value="">—</option><option value="yes">Yes</option><option value="no">No</option><option value="some">Some days</option></select></div>
+    <div><label class="fl" for="fQ" data-t="question">Question (optional)</label><input id="fQ"></div>
+  </div>
+  <p class="err" id="fErr" aria-live="polite" aria-atomic="true"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="formCancel" data-t="cancel">Cancel</button><button class="pri" id="formSend" data-t="send">Send request</button></div>
+</section>
+
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+.year{padding:18px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:12px}
+.mo h3{font-size:15px;margin-bottom:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:12px;text-align:center}
+.cal .h{color:var(--mut);font-size:11px;padding:2px 0}
+.d{padding:4px 0;border-radius:7px;cursor:pointer;position:relative;line-height:1.4}
+.d.R{background:var(--rt);color:var(--rk)}.d.E{background:var(--et);color:var(--ek)}
+.d.chg{font-weight:600;box-shadow:inset 0 0 0 1.5px currentColor}
+.d.pen::after{content:"";position:absolute;top:2px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--p)}
+.d.sel{outline:2px solid var(--ink);outline-offset:-1px}
+.d.hl{background-image:linear-gradient(to top,var(--p) 3px,transparent 3px)}
+.d.today{text-decoration:underline;text-underline-offset:3px}
+.mo .cnt{font-size:12px;margin-top:5px;display:flex;gap:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+</style>
+<div class="layout">
+<section class="year glass">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+    <h2 style="font-size:22px" data-t="year">2027 at a glance</h2>
+    
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--r)"></span>Rafa</span>
+    <span><span class="sw" style="background:var(--e)"></span>Elo</span>
+    <span><span class="sw" style="background:linear-gradient(to bottom,var(--r) 50%,var(--e) 50%)"></span><span data-t="lgSplit">Handover day</span></span>
+    <span><span class="sw" style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--mut)"></span><span data-t="lgChange">Agreed change</span></span>
+    <span><span class="sw" style="background:var(--p);border-radius:50%"></span><span data-t="lgPending">Request pending</span></span>
+    <span><span class="sw" style="background:linear-gradient(to top,var(--p) 3px,var(--line) 3px)"></span><span data-t="lgHol">School holiday</span></span>
+  </div>
+  <div class="months" id="months"></div>
+  <p class="mut" style="font-size:12px;margin:14px 0 0" data-t="baseNote">Regular rhythm from your calendar: Rafa Sat 13:00 or Sun 16:00 to Tue, Elo from Wed 12:15, alternating weeks. Colour shows who has the boys overnight.</p>
+</section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:14px}
+.grp h2{font-size:15px;margin:4px 0 8px;display:flex;align-items:center;gap:8px}
+.req{padding:16px 18px;margin-bottom:10px}
+.req h3{font-size:17px}
+.segl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.q{font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px;margin:8px 0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acts button{font-size:14px}
+details.hist{font-size:13px;color:var(--mut);margin-top:8px}
+details.hist summary{cursor:pointer}
+.empty{font-size:14px;color:var(--mut);padding:4px 2px 10px}
+.msg{font-size:13px;margin-top:6px}
+details.fold>summary,details.req>summary{list-style:none;cursor:pointer}
+details.fold>summary::-webkit-details-marker,details.req>summary::-webkit-details-marker{display:none}
+.car{margin-left:auto;color:var(--mut);font-size:18px;transition:transform .2s}
+details[open]>summary .car{transform:rotate(180deg)}
+details.req>summary h3{margin:0}
+details.req[open]>summary{margin-bottom:4px}
+.grp>summary h2{margin:4px 0 8px}
+
+</style>
+<aside class="side" id="side">
+  <div class="glass" style="padding:14px 16px" id="loading"><span class="mut" data-t="loading">Loading requests…</span></div>
+</aside>
+</div>
+
+<style>
+#actions{padding:18px 20px;margin-top:18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;scroll-margin-top:12px}
+@media(max-width:860px){#actions{grid-template-columns:minmax(0,1fr)}}
+#actions h2{font-size:20px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.act{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin-bottom:6px;border-radius:12px;background:var(--soft);font-weight:400}
+.act:hover{background:var(--glass)}
+.act i.lead{font-size:20px;flex:none}
+.act b{font-weight:600;display:block;font-size:15px;line-height:1.3}
+.act span.s{font-size:13px;color:var(--mut)}
+.act .go{margin-left:auto;flex:none;color:var(--mut)}
+.hol{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hol:last-child{border-bottom:0}
+.hol .bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;display:flex}
+.hol .bar span{height:100%}
+.flash{outline:2px solid var(--ink);outline-offset:3px}
+</style>
+<section id="actions" class="glass" aria-labelledby="actTitle">
+  <details id="actDet" class="fold"><summary><h2 id="actTitle"><i class="ti ti-list-check" aria-hidden="true"></i><span data-t="openActions">Open actions</span> <span class="chip cP" id="actCount">0</span><i class="ti ti-chevron-down car" aria-hidden="true"></i></h2></summary><div id="actList"></div></details>
+  <details id="holDet" class="fold"><summary><h2><i class="ti ti-beach" aria-hidden="true"></i><span data-t="holTitle">School holidays · regio Noord</span><i class="ti ti-chevron-down car" aria-hidden="true"></i></h2></summary><div id="holList"></div><p class="mut" style="font-size:12px;margin:8px 0 0" data-t="holSrc">Dates from Rijksoverheid. Schools may move spring and autumn holidays slightly: check the school guide.</p></details>
+</section>
+</div>
+
+<div id="pop" hidden><div class="popc glass" role="dialog" aria-modal="true" aria-labelledby="popTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="popTitle" style="font-size:20px"></h2><button id="popClose" aria-label="Close">✕</button></div><div id="popBody" class="dview"></div></div></div>
+<script>
+{
+const ELO_MAIL="degraafelodie@gmail.com", RAFA_CAL="rafalizi.77@gmail.com";
+const T={
+en:{lgSplit:"Handover day",slowT:"Taking longer than usual",slowTip:"Refresh the page. Make sure you are signed in to Claude with the email address you were invited with, and open the link in Safari or Chrome rather than inside WhatsApp.",vDay:"Day",vWeek:"Week",vMonth:"Month",withAllDay:"With",today:"Today",thisWeek:"This week",handTo:"Handover to",allDay:"all day",dayOf:"day",of:"of",nothingDay:"Nothing planned",calOff:"Connect Google Calendar to see the activities",loadingAg:"Loading activities…",fromCal:"from your Google Calendar",boysWith:"The boys are with",until:"until",then:"then",nightsIn:"Nights in",nextHol:"Next holiday",viewList:"View list",auto:"Auto",showAll:"Show all",showLess:"Show less",lgHol:"School holiday",openActions:"Open actions",holTitle:"School holidays · regio Noord",holSrc:"Dates from Rijksoverheid. Schools may move spring and autumn holidays slightly: check the school guide.",allClear:"All clear. Nothing waiting.",answerYou:"Your answer is needed",waitingOn:"Waiting for",notPlanned:"Not planned yet",inProgress:"Being agreed",planned:"Planned",partly:"Partly planned",nudge:"Have you planned it yet?",startsIn:"starts in",weeksW:"weeks",daysW:"days",now:"now",planIt:"Plan it",toPlanS:"Still to plan",edit:"Change dates",mailTo:"Email",setTitle:"My calendar",autoCal:"Add agreed changes to my Google Calendar automatically",inviteMe:"Send me calendar invites from the other calendar",setNote:"Auto-add uses your own Google Calendar connector in Claude. If you don't have one, keep invites on.",declinedChange:"declined the change, previous agreement kept",edited:"changed dates",updating:"Updating calendar…",morning:"Good morning",afternoon:"Good afternoon",evening:"Good evening",newReq:"New request",name:"Name",who:"Who has the boys",addSeg:"Add another part",question:"Question (optional)",cancel:"Cancel",send:"Send request",sendCounter:"Send counter-proposal",year:"2027 at a glance",tapHint:"Tap a dotted day to answer its request",lgChange:"Agreed change",lgPending:"Request pending",baseNote:"Regular rhythm from your calendar: Rafa Sat 13:00 or Sun 16:00 to Tue, Elo from Wed 12:15, alternating weeks. Colour shows who has the boys overnight.",loading:"Loading requests…",waitYou:"Waiting for you",waitOther:"Waiting for",open:"Still to plan",agreed:"Agreed",declined:"Declined",none:"Nothing here",approve:"Approve",counter:"Counter",decline:"Decline",propose:"Make a proposal",toCal:"Add to calendar",inCal:"In calendar",mailElo:"Email Elo",asks:"asks",nights:"nights",thisMonth:"this month",newTitle:"New change request",counterTitle:"Counter-proposal",errTitle:"Give the request a name",errSeg:"Each part needs a start and an end after it",history:"History",created:"created",approved:"approved",countered:"countered",declinedA:"declined",pushed:"added to calendar",pushing:"Adding to calendar…",mailed:"Email sent to Elo",mailing:"Sending email…",calFail:"Couldn't add to the calendar: ",mailFail:"Couldn't send the email: ",noDb:"Shared storage isn't available in this view. Open the page on claude.ai while signed in.",yes:"Yes",no:"No",some:"Some days",bso:"BSO",days:"days",waitingElo:"Waiting for Elo",waitingRafa:"Waiting for Rafa"},
+nl:{lgSplit:"Wisseldag",slowT:"Het laden duurt langer dan normaal",slowTip:"Vernieuw de pagina. Controleer dat je bij Claude bent ingelogd met het e-mailadres waarmee je bent uitgenodigd, en open de link in Safari of Chrome in plaats van in WhatsApp.",vDay:"Dag",vWeek:"Week",vMonth:"Maand",withAllDay:"Bij",today:"Vandaag",thisWeek:"Deze week",handTo:"Wissel naar",allDay:"hele dag",dayOf:"dag",of:"van",nothingDay:"Niets gepland",calOff:"Koppel Google Agenda om de activiteiten te zien",loadingAg:"Activiteiten laden…",fromCal:"uit je Google Agenda",boysWith:"De jongens zijn bij",until:"tot",then:"daarna",nightsIn:"Nachten in",nextHol:"Volgende vakantie",viewList:"Bekijk lijst",auto:"Auto",showAll:"Alles tonen",showLess:"Minder tonen",lgHol:"Schoolvakantie",openActions:"Openstaande acties",holTitle:"Schoolvakanties · regio Noord",holSrc:"Data van de Rijksoverheid. Scholen mogen de voorjaars- en herfstvakantie iets verschuiven: check de schoolgids.",allClear:"Alles is rond. Niets open.",answerYou:"Jouw antwoord is nodig",waitingOn:"Wacht op",notPlanned:"Nog niet gepland",inProgress:"Wordt afgestemd",planned:"Gepland",partly:"Deels gepland",nudge:"Al plannen gemaakt?",startsIn:"begint over",weeksW:"weken",daysW:"dagen",now:"nu",planIt:"Plannen",toPlanS:"Nog te plannen",edit:"Datums wijzigen",mailTo:"Mail",setTitle:"Mijn agenda",autoCal:"Afgesproken wijzigingen automatisch in mijn Google Agenda zetten",inviteMe:"Stuur mij agenda-uitnodigingen vanuit de andere agenda",setNote:"Automatisch toevoegen gebruikt je eigen Google Agenda-koppeling in Claude. Heb je die niet, laat uitnodigingen dan aan.",declinedChange:"wijziging afgewezen, vorige afspraak blijft",edited:"datums gewijzigd",updating:"Agenda bijwerken…",morning:"Goedemorgen",afternoon:"Goedemiddag",evening:"Goedenavond",newReq:"Nieuw verzoek",name:"Naam",who:"Wie heeft de jongens",addSeg:"Nog een deel toevoegen",question:"Vraag (optioneel)",cancel:"Annuleren",send:"Verzoek versturen",sendCounter:"Tegenvoorstel versturen",year:"2027 in één oogopslag",tapHint:"Tik op een dag met een stip om het verzoek te beantwoorden",lgChange:"Afgesproken wijziging",lgPending:"Verzoek open",baseNote:"Vast ritme uit je agenda: Rafa za 13:00 of zo 16:00 tot di, Elo vanaf wo 12:15, om de week. De kleur laat zien wie de jongens 's nachts heeft.",loading:"Verzoeken laden…",waitYou:"Wacht op jou",waitOther:"Wacht op",open:"Nog te plannen",agreed:"Afgesproken",declined:"Afgewezen",none:"Niets hier",approve:"Akkoord",counter:"Tegenvoorstel",decline:"Afwijzen",propose:"Voorstel doen",toCal:"In agenda zetten",inCal:"In agenda",mailElo:"Mail Elo",asks:"vraagt",nights:"nachten",thisMonth:"deze maand",newTitle:"Nieuw wijzigingsverzoek",counterTitle:"Tegenvoorstel",errTitle:"Geef het verzoek een naam",errSeg:"Elk deel heeft een begin en een later einde nodig",history:"Geschiedenis",created:"aangemaakt",approved:"akkoord",countered:"tegenvoorstel",declinedA:"afgewezen",pushed:"in agenda gezet",pushing:"In agenda zetten…",mailed:"Mail naar Elo verstuurd",mailing:"Mail versturen…",calFail:"Lukte niet in de agenda: ",mailFail:"Mail lukte niet: ",noDb:"Gedeelde opslag werkt niet in deze weergave. Open de pagina op claude.ai en log in.",yes:"Ja",no:"Nee",some:"Sommige dagen",bso:"BSO",days:"dagen",waitingElo:"Wacht op Elo",waitingRafa:"Wacht op Rafa"},
+pt:{lgSplit:"Dia de troca",slowT:"Está demorando mais que o normal",slowTip:"Atualize a página. Verifique se está logada no Claude com o e-mail do convite e abra o link no Safari ou Chrome, não dentro do WhatsApp.",vDay:"Dia",vWeek:"Semana",vMonth:"Mês",withAllDay:"Com",today:"Hoje",thisWeek:"Esta semana",handTo:"Troca para",allDay:"dia todo",dayOf:"dia",of:"de",nothingDay:"Nada planejado",calOff:"Conecte a Google Agenda para ver as atividades",loadingAg:"Carregando atividades…",fromCal:"da sua Google Agenda",boysWith:"Os meninos estão com",until:"até",then:"depois",nightsIn:"Noites em",nextHol:"Próximas férias",viewList:"Ver lista",auto:"Auto",showAll:"Ver tudo",showLess:"Ver menos",lgHol:"Férias escolares",openActions:"Ações pendentes",holTitle:"Férias escolares · região Noord",holSrc:"Datas do governo holandês. A escola pode mudar um pouco as férias de primavera e outono: confira o guia da escola.",allClear:"Tudo em dia. Nada pendente.",answerYou:"Sua resposta é necessária",waitingOn:"Esperando",notPlanned:"Ainda não planejado",inProgress:"Em acordo",planned:"Planejado",partly:"Parcialmente planejado",nudge:"Já fizeram planos?",startsIn:"começa em",weeksW:"semanas",daysW:"dias",now:"agora",planIt:"Planejar",toPlanS:"A planejar",edit:"Mudar datas",mailTo:"Email para",setTitle:"Minha agenda",autoCal:"Pôr mudanças combinadas na minha Google Agenda automaticamente",inviteMe:"Me mandar convites da outra agenda",setNote:"Adicionar automaticamente usa a sua própria conexão da Google Agenda no Claude. Se não tiver, deixe os convites ligados.",declinedChange:"recusou a mudança, o combinado anterior continua",edited:"mudou as datas",updating:"Atualizando agenda…",morning:"Bom dia",afternoon:"Boa tarde",evening:"Boa noite",newReq:"Novo pedido",name:"Nome",who:"Quem fica com os meninos",addSeg:"Adicionar outra parte",question:"Pergunta (opcional)",cancel:"Cancelar",send:"Enviar pedido",sendCounter:"Enviar contraproposta",year:"2027 num relance",tapHint:"Toque num dia com ponto para responder ao pedido",lgChange:"Mudança combinada",lgPending:"Pedido pendente",baseNote:"Rotina fixa da sua agenda: Rafa sáb 13:00 ou dom 16:00 até ter, Elo a partir de qua 12:15, semanas alternadas. A cor mostra com quem os meninos dormem.",loading:"Carregando pedidos…",waitYou:"Esperando por você",waitOther:"Esperando por",open:"A planejar",agreed:"Combinado",declined:"Recusado",none:"Nada aqui",approve:"Aprovar",counter:"Contrapropor",decline:"Recusar",propose:"Fazer proposta",toCal:"Pôr na agenda",inCal:"Na agenda",mailElo:"Email para Elo",asks:"pergunta",nights:"noites",thisMonth:"este mês",newTitle:"Novo pedido de mudança",counterTitle:"Contraproposta",errTitle:"Dê um nome ao pedido",errSeg:"Cada parte precisa de início e de um fim depois dele",history:"Histórico",created:"criou",approved:"aprovou",countered:"contrapropôs",declinedA:"recusou",pushed:"pôs na agenda",pushing:"Pondo na agenda…",mailed:"Email enviado para Elo",mailing:"Enviando email…",calFail:"Não deu para pôr na agenda: ",mailFail:"Não deu para enviar: ",noDb:"O armazenamento compartilhado não está disponível aqui. Abra a página no claude.ai com login.",yes:"Sim",no:"Não",some:"Alguns dias",bso:"BSO",days:"dias",waitingElo:"Esperando Elo",waitingRafa:"Esperando Rafa"}};
+const LOC={en:"en-GB",nl:"nl-NL",pt:"pt-BR"};
+let lang="en";try{lang=localStorage.getItem("kp-lang")||"en"}catch(e){}
+const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NAME={rafa:"Rafa",elo:"Elo"};
+const other=w=>w==="rafa"?"elo":"rafa";
+
+let whoKnown=false,openCards=new Set(),openGroups=new Set(["you"]);
+let me="rafa", db=null, reqs=[], sel=[], draft=null, editing=null, notes={}, settings={rafa:{},elo:{}}, busy=new Set();
+const MAIL={rafa:"rafalizi.77@gmail.com",elo:ELO_MAIL};
+const DEF={rafa:{autoCal:true,inviteMe:false,lang:"en"},elo:{autoCal:false,inviteMe:true,lang:"nl"}};
+const st8=(w,k)=>(settings[w]&&settings[w][k]!==undefined)?settings[w][k]:DEF[w][k];
+
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b]=(s||"").split("T");const[y,m,d]=a.split("-").map(Number);const[h,mi]=(b||"00:00").split(":").map(Number);return new Date(y,m-1,d,h||0,mi||0)};
+const ANCHOR=new Date(2027,0,2), PAT="RRRREEEERRREEE";
+function base(d){const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-ANCHOR)/864e5);return PAT[((n%14)+14)%14]==="R"?"rafa":"elo"}
+function status(r){if(r.status==="declined")return"declined";if(!r.segments||!r.segments.length)return"open";const a=r.approvals||{};return a.rafa&&a.elo?"agreed":"pending"}
+function whoOn(d){const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),20,0);let who=baseAt(+at),chg=false,pen=false;for(const x of XMAS)if(parse(x[0])<=at&&at<parse(x[1]))who=x[2];
+  for(const r of reqs){const st=status(r);if(st==="declined")continue;
+    if(st==="open"){if(r.range&&parse(r.range[0])<=at&&at<=parse(r.range[1]+"T23:59"))pen=true;continue}
+    if(st==="pending"&&r.prev)for(const s of r.prev.segments){if(parse(s.start)<=at&&at<parse(s.end)){who=s.who;chg=true}}
+    for(const s of r.segments){if(parse(s.start)<=at&&at<parse(s.end)){if(st==="agreed"){who=s.who;chg=true}else pen=true}}}
+  return{who,chg,pen}}
+const fmtD=s=>parse(s).toLocaleDateString(LOC[lang],{weekday:"short",day:"numeric",month:"short"});
+const fmtDT=s=>fmtD(s)+" "+(s.split("T")[1]||"");
+
+const HOL=[
+ {k:"voorjaar",s:"2027-02-20",e:"2027-02-28",n:{en:"Spring holiday",nl:"Voorjaarsvakantie",pt:"Férias de primavera"}},
+ {k:"pasen",s:"2027-03-26",e:"2027-03-29",n:{en:"Easter",nl:"Pasen",pt:"Páscoa"}},
+ {k:"mei",s:"2027-04-24",e:"2027-05-02",n:{en:"May holiday",nl:"Meivakantie",pt:"Férias de maio"}},
+ {k:"hemel",s:"2027-05-06",e:"2027-05-09",n:{en:"Ascension weekend",nl:"Hemelvaart",pt:"Ascensão"}},
+ {k:"pinkster",s:"2027-05-16",e:"2027-05-17",n:{en:"Whitsun",nl:"Pinksteren",pt:"Pentecostes"}},
+ {k:"zomer",s:"2027-07-10",e:"2027-08-22",n:{en:"Summer holiday",nl:"Zomervakantie",pt:"Férias de verão"}},
+ {k:"herfst",s:"2027-10-16",e:"2027-10-24",n:{en:"Autumn holiday",nl:"Herfstvakantie",pt:"Férias de outono"}},
+ {k:"kerst",s:"2027-12-25",e:"2028-01-09",n:{en:"Christmas holiday",nl:"Kerstvakantie",pt:"Férias de Natal"}}];
+const hName=x=>x.n[lang]||x.n.en;
+const inHol=k=>HOL.some(x=>k>=x.s&&k<=x.e);
+function holState(x){const hs=parse(x.s),he=parse(x.e+"T23:59");let tot=0,ag=0,pe=0;
+  for(let d=new Date(hs);d<=he;d.setDate(d.getDate()+1)){tot++;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),20);let a=false,p=false;
+    for(const r of reqs){const st=status(r);if(st==="declined")continue;
+      if(st==="open")continue;
+      for(const s of r.segments)if(parse(s.start)<=at&&at<parse(s.end)){st==="agreed"?a=true:p=true}}
+    if(a)ag++;else if(p)pe++}
+  const st=ag===tot?"planned":ag+pe===tot?"inProgress":ag+pe===0?"notPlanned":"partly";
+  const rel=reqs.filter(r=>status(r)!=="declined"&&r.range&&r.range[0]<=x.e&&r.range[1]>=x.s);
+  return{st,tot,ag,pe,rel}}
+function until(s){const d=Math.ceil((parse(s)-new Date())/864e5);if(d<=0)return t("now");return d<21?`${t("startsIn")} ${d} ${t("daysW")}`:`${t("startsIn")} ${Math.round(d/7)} ${t("weeksW")}`}
+let showAll=false;
+const stCls={planned:"cR",partly:"cP",inProgress:"cP",notPlanned:"cN"};
+function actions(){const items=[];const today=ymd(new Date());
+  for(const r of reqs){const st=status(r);if(st==="pending"&&!(r.approvals||{})[me])items.push({ic:"bell",c:"var(--pk)",b:r.title,s:t("answerYou")+" · "+fmtD(r.range[0]),go:"r:"+r.id,w:0,d:r.range[0]})}
+  const hs=HOL.filter(x=>x.e>=today).map(x=>({x,...holState(x)}));
+  for(const h of hs){if(h.st==="planned"||h.st==="inProgress")continue;
+    const target=h.rel.find(r=>status(r)==="open")||null;
+    items.push({ic:h.st==="notPlanned"?"alert-triangle":"beach",c:h.st==="notPlanned"?"var(--no)":"var(--pk)",b:hName(h.x)+" · "+t("nudge"),s:t(h.st)+" · "+until(h.x.s),go:target?"r:"+target.id:"h:"+h.x.k,w:0,d:h.x.s})}
+  for(const r of reqs){const st=status(r);if(st==="pending"&&(r.approvals||{})[me])items.push({ic:"clock",c:"var(--mut)",b:r.title,s:t("waitingOn")+" "+NAME[other(me)],go:"r:"+r.id,w:2,d:r.range[0]})}
+  for(const r of reqs){if(status(r)==="open"&&!items.some(i=>i.go==="r:"+r.id))items.push({ic:"calendar-question",c:"var(--mut)",b:r.title,s:t("toPlanS")+" · "+until(r.range[0]),go:"r:"+r.id,w:1,d:r.range[0]})}
+  items.sort((a,b)=>a.w-b.w||(a.d<b.d?-1:1));
+  const nAct=items.filter(i=>i.w<2).length;$("actCount").textContent=nAct;$("cardActN").textContent=nAct;$("cardActS").textContent=nAct?t("viewList")+" ↓":t("allClear");
+  const lim=showAll?items:items.slice(0,6);
+  $("actList").innerHTML=(items.length?lim.map(i=>`<button class="act" data-go="${esc(i.go)}"><i class="ti ti-${i.ic} lead" style="color:${i.c}" aria-hidden="true"></i><span><b>${esc(i.b)}</b><span class="s">${esc(i.s)}</span></span><i class="ti ti-chevron-right go" aria-hidden="true"></i></button>`).join(""):`<p class="mut">${t("allClear")}</p>`)+(items.length>6?`<button id="moreAct" style="margin-top:4px">${showAll?t("showLess"):t("showAll")+" ("+items.length+")"}</button>`:"");
+  $("holList").innerHTML=HOL.filter(x=>x.e>=today).map(x=>{const h=holState(x),pa=Math.round(h.ag/h.tot*100),pp=Math.round(h.pe/h.tot*100);
+    return`<div class="hol"><span><b style="font-weight:600">${esc(hName(x))}</b> <span class="mut">${esc(fmtD(x.s))} – ${esc(fmtD(x.e))}</span></span><button class="chip ${stCls[h.st]}" style="min-height:0;border:0" data-go="${h.st==="planned"&&h.rel[0]?"r:"+esc(h.rel[0].id):"h:"+x.k}">${t(h.st)}</button><div class="bar" aria-hidden="true"><span style="width:${pa}%;background:var(--r)"></span><span style="width:${pp}%;background:var(--p)"></span></div></div>`}).join("")}
+function goTo(g){if(g.startsWith("r:")){const rid=g.slice(2);openCards.add(rid);const r0=reqs.find(x=>x.id===rid);if(r0){const st=status(r0);openGroups.add(st==="pending"?((r0.approvals||{})[me]?"them":"you"):st);side()}const el=document.getElementById("r-"+rid);if(el){el.open=true;el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2200)}}
+  else if(g.startsWith("h:")){const x=HOL.find(y=>y.k===g.slice(2));if(x){openForm(null,[x.s,x.e]);$("fTitle").value=hName(x);draft.title=hName(x);snap()}}}
+// Time-exact rhythm: Rafa from Sat 13:00 (week A) or Sun 16:00 (week B), Elo from Wed 12:15. Christmas 2026 as in the calendar.
+const BOUND=[[0,780,"rafa"],[4,735,"elo"],[8,960,"rafa"],[11,735,"elo"]];
+const XMAS=[["2026-12-23T12:15","2026-12-26T11:00","elo"],["2026-12-26T11:00","2026-12-29T18:55","rafa"],["2026-12-29T18:55","2027-01-02T13:00","elo"]];
+function baseAt(t){const d=new Date(t),n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-ANCHOR)/864e5),i=((n%14)+14)%14,pos=i*1440+d.getHours()*60+d.getMinutes();let w=BOUND[BOUND.length-1][2];for(const b of BOUND)if(b[0]*1440+b[1]<=pos)w=b[2];return w}
+function whoAt(t){let w=baseAt(t);for(const x of XMAS)if(parse(x[0])<=t&&t<parse(x[1]))w=x[2];
+  for(const r of reqs){const st=status(r);if(st==="agreed")for(const s of r.segments){if(parse(s.start)<=t&&t<parse(s.end))w=s.who}
+    else if(st==="pending"&&r.prev)for(const s of r.prev.segments){if(parse(s.start)<=t&&t<parse(s.end))w=s.who}}return w}
+function handover(now){const cur=whoAt(now),c=[];const d0=new Date(now);d0.setHours(0,0,0,0);
+  for(let k=0;k<22;k++){const d=new Date(d0);d.setDate(d.getDate()+k);for(const b of BOUND)c.push(new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(b[1]/60),b[1]%60).getTime())}
+  for(const x of XMAS)c.push(+parse(x[0]),+parse(x[1]));for(const r of reqs)for(const s of r.segments||[])c.push(+parse(s.start),+parse(s.end));
+  for(const x of [...new Set(c)].filter(x=>x>now).sort((a,b)=>a-b)){const w=whoAt(x+60000);if(w!==cur)return{at:x,who:w}}return null}
+let acts=null,actsErr="";
+const RHYTHM=/heeft de kids/i,KEY=/kayo|denver|kids|bso|zwem|freerun|voetbal|school|studiedag/i;
+function actsOf(d){if(typeof d==="string"){try{d=JSON.parse(d)}catch(e){d=null}}if(d&&d.timeZone&&d.events===undefined)return[];if(!d||!Array.isArray(d.events))throw new Error("list_events gave another shape");
+  const ev=d.events.filter(e=>e&&e.status!=="cancelled"),mine=e=>(e.attendees||[]).find(a=>a.self)?.email||"";
+  const co=new Set();for(const e of ev)if(RHYTHM.test(e.summary||""))for(const a of [...(e.attendees||[]),e.organizer||{}])if(a&&a.email&&!a.self&&a.email!==mine(e))co.add(a.email.toLowerCase());
+  return ev.filter(e=>{const s=e.summary||"";if(RHYTHM.test(s))return false;if((e.attendees||[]).some(a=>a.self&&a.responseStatus==="declined"))return false;
+    const people=[e.organizer?.email,e.creator?.email,...(e.attendees||[]).map(a=>a.email)].filter(Boolean).map(x=>x.toLowerCase());return KEY.test(s)||people.some(x=>co.has(x))})
+   .map(e=>({t:String(e.summary||"").slice(0,80),a:e.start?.dateTime?Date.parse(e.start.dateTime):+parse(e.start?.date),b:e.end?.dateTime?Date.parse(e.end.dateTime):+parse(e.end?.date),all:!e.start?.dateTime})).filter(x=>x.b>x.a)}
+let view="week",focus=new Date();focus.setHours(0,0,0,0);const wkLoaded=new Set(),wkBusy=new Set();
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+// Fetch the calendar a week at a time (Mon-Sun), each week once.
+// A week that failed waits a minute before it is tried again, and a viewer with no calendar connection (Elo) never retries: without this, a failure redrew and retried at once, forever, and froze the page.
+const wkFailed=new Map();let calOff=false;
+async function ensureMon(ws){const k=ymd(ws);if(calOff||wkLoaded.has(k)||wkBusy.has(k)||(wkFailed.get(k)||0)>Date.now())return;wkBusy.add(k);const we=addD(ws,7);
+  try{const r=await mcpCall(CAL_SRV(),"list_events",{calendarId:myCal(),startTime:ymd(ws)+"T00:00:00",endTime:ymd(we)+"T00:00:00",orderBy:"startTime",pageSize:100});
+    const got=actsOf(r&&(r.events!==undefined||r.timeZone)?r:(r&&r.text?r.text:r));const seen=new Set((acts||[]).map(x=>x.t+"|"+x.a));acts=[...(acts||[]),...got.filter(x=>!seen.has(x.t+"|"+x.a))];wkLoaded.add(k);actsErr=""}
+  catch(e){acts=acts||[];actsErr=String(e.message||e.code||e);wkFailed.set(k,Date.now()+60000);if(/not available/.test(actsErr))calOff=true}finally{wkBusy.delete(k)}renderNow();if(popDay)renderPop()}
+function ensureRange(a,b){for(let ws=monday(a);ws<b;ws=addD(ws,7))ensureMon(ws)}
+function loadActs(){ensureRange(monday(new Date()),addD(monday(new Date()),7))}
+const loadedDay=d=>wkLoaded.has(ymd(monday(d)));
+const hmT=x=>new Date(x).toLocaleTimeString(LOC[lang],{hour:"2-digit",minute:"2-digit"});
+const isMulti=x=>x.all&&x.b-x.a>1.5*864e5;
+function handoversIn(a,b){const out=[];let tt=+a-1;for(let i=0;i<40;i++){const ho=handover(tt);if(!ho||ho.at>=+b)break;out.push(ho);tt=ho.at+60000}return out}
+function itemsOn(ds,hos){const de=addD(ds,1);return[...hos.filter(x=>x.at>=+ds&&x.at<+de).map(x=>({ho:1,a:x.at,t:"→ "+NAME[x.who]})),...(acts||[]).filter(x=>!isMulti(x)&&x.a<+de&&x.b>+ds).map(x=>({a:x.all?+ds:x.a,b:x.b,all:x.all,t:x.t}))].sort((p,q)=>(p.all?0:1)-(q.all?0:1)||p.a-q.a)}
+function bannersOn(a,b,ref){return(acts||[]).filter(x=>isMulti(x)&&x.a<+b&&x.b>+a).map(x=>{const n=Math.max(1,Math.round((ref-x.a)/864e5)+1),tot=Math.round((x.b-x.a)/864e5);return`<span class="banner"><i class="ti ti-beach" aria-hidden="true"></i> ${esc(x.t)} · ${t("dayOf")} ${Math.min(n,tot)} ${t("of")} ${tot}</span>`}).join(" ")}
+// One day in full: who, handovers, activities, requests. Used by the Day view and the year calendar's pop-up.
+function dayHTML(ds){const de=addD(ds,1),hos=handoversIn(ds,de),w0=whoAt(+ds+60000),items=itemsOn(ds,hos);
+  const who=hos.length?`${NAME[w0]} → ${hos.map(x=>`${esc(hmT(x.at))} ${NAME[x.who]}`).join(", ")}`:`${t("withAllDay")} <b style="color:${w0==="rafa"?"var(--rk)":"var(--ek)"}">${NAME[w0]}</b>`;
+  const reqHere=reqs.filter(r=>{const st=status(r);if(st==="declined")return false;const k=ymd(ds);return r.range&&r.range[0]<=k&&k<=r.range[1]});
+  const rq=reqHere.map(r=>{const st=status(r);return`<button class="dreq" data-go="r:${esc(r.id)}"><span class="chip ${st==="agreed"?"cR":st==="open"?"cG":"cP"}">${esc(t(st==="agreed"?"agreed":st==="open"?"open":"lgPending"))}</span> ${esc(r.title)} <i class="ti ti-chevron-right" aria-hidden="true"></i></button>`}).join("");
+  const hol=HOL.find(x=>x.s<=ymd(ds)&&ymd(ds)<=x.e);
+  return`<p class="dwho">${who}</p>${bannersOn(ds,de,+ds)}${hol&&!bannersOn(ds,de,+ds)?`<span class="banner">${esc(hName(hol))}</span>`:""}
+   <div class="dlist">${items.length?items.map(x=>`<div class="drow${x.ho?" ho":""}"><span class="tm">${x.all?esc(t("allDay")):esc(hmT(x.a))}</span><span>${esc(x.t)}${x.b&&!x.all&&!x.ho?`<span class="mut"> · ${t("until")} ${esc(hmT(x.b))}</span>`:""}</span></div>`).join(""):`<p class="mut" style="margin:8px 0">${loadedDay(ds)?t("nothingDay"):t("loadingAg")}</p>`}</div>${rq?`<div class="dreqs">${rq}</div>`:""}`}
+function weekHTML(ws){const we=addD(ws,7),hos=handoversIn(ws,we),today=ymd(new Date()),ready=loadedDay(ws);let html="";
+  for(let i=0;i<7;i++){const ds=addD(ws,i),w=whoOn(ds).who,items=itemsOn(ds,hos);
+    html+=`<div class="dc ${w==="rafa"?"R":"E"}${ymd(ds)===today?" tod":""}"${splitBg(ds,w,false)} data-day="${ymd(ds)}" role="button" tabindex="0"><div class="dh"><span>${esc(ds.toLocaleDateString(LOC[lang],{weekday:"short"}))}</span><b>${ds.getDate()}</b></div>${items.length?items.map(x=>`<div class="it${x.ho?" ho":""}"><span>${x.all?esc(t("allDay")):esc(hmT(x.a))}</span>${esc(x.t)}</div>`).join(""):ready?`<div class="it" style="color:var(--mut)">—</div>`:""}</div>`}
+  return`<div class="wkScroll"><div class="wkCols">${html}</div></div>`}
+function monthHTML(m0){const first=monday(m0),m1=new Date(m0.getFullYear(),m0.getMonth()+1,1),hos=handoversIn(first,addD(monday(addD(m1,6)),0)),today=ymd(new Date());
+  const wd=[...Array(7)].map((_,i)=>addD(first,i).toLocaleDateString(LOC[lang],{weekday:"short"}));let html=wd.map(x=>`<div class="mh">${esc(x)}</div>`).join("");
+  for(let ds=first;ds<m1||ds.getDay()!==1;ds=addD(ds,1)){if(ds>=m1&&ds.getDay()===1)break;const inM=ds.getMonth()===m0.getMonth(),w=whoOn(ds).who,items=itemsOn(ds,hos);
+    html+=`<div class="mc ${w==="rafa"?"R":"E"}${inM?"":" out"}${ymd(ds)===today?" tod":""}"${splitBg(ds,w,false)} data-day="${ymd(ds)}" role="button" tabindex="0"><b>${ds.getDate()}</b>${items.slice(0,3).map(x=>`<i class="${x.ho?"ho":""}">${x.all?"":esc(hmT(x.a))+" "}${esc(x.t)}</i>`).join("")}${items.length>3?`<i class="mut">+${items.length-3}</i>`:""}</div>`}
+  return`<div class="wkScroll"><div class="mgrid">${html}</div></div>`}
+function renderNow(){const now=new Date();let label,body,a,b;
+  if(view==="day"){a=new Date(focus);b=addD(a,1);label=a.toLocaleDateString(LOC[lang],{weekday:"long",day:"numeric",month:"long"});body=`<div class="dview">${dayHTML(a)}</div>`}
+  else if(view==="month"){a=new Date(focus.getFullYear(),focus.getMonth(),1);b=new Date(focus.getFullYear(),focus.getMonth()+1,1);label=a.toLocaleDateString(LOC[lang],{month:"long",year:"numeric"});body=monthHTML(a);a=monday(a);b=addD(monday(addD(b,6)),0)}
+  else{a=monday(focus);b=addD(a,7);const l=addD(b,-1);label=a.toLocaleDateString(LOC[lang],{day:"numeric",month:"short"})+" – "+l.toLocaleDateString(LOC[lang],{day:"numeric",month:"short"});body=weekHTML(a)}
+  ensureRange(a,b);
+  $("wkLabel").textContent=label;
+  const tday=new Date(now.getFullYear(),now.getMonth(),now.getDate());$("wkToday").style.visibility=(view==="day"?ymd(focus)===ymd(tday):view==="week"?ymd(monday(focus))===ymd(monday(tday)):focus.getMonth()===tday.getMonth()&&focus.getFullYear()===tday.getFullYear())?"hidden":"visible";
+  document.querySelectorAll(".vseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===view));
+  $("wkMsg").textContent=actsErr&&!loadedDay(a)?t("calOff"):"";
+  $("agBanner").innerHTML=view==="day"?"":bannersOn(view==="month"?new Date(focus.getFullYear(),focus.getMonth(),1):a,view==="month"?new Date(focus.getFullYear(),focus.getMonth()+1,1):b,(+tday>=+(view==="month"?new Date(focus.getFullYear(),focus.getMonth(),1):a)&&+tday<+(view==="month"?new Date(focus.getFullYear(),focus.getMonth()+1,1):b))?+tday:+(view==="month"?new Date(focus.getFullYear(),focus.getMonth(),1):a));
+  $("nowWeek").innerHTML=body}
+function week(){renderNow()}
+function step(n){if(view==="day")focus=addD(focus,n);else if(view==="week")focus=addD(focus,7*n);else focus=new Date(focus.getFullYear(),focus.getMonth()+n,1);renderNow()}
+// Pop-up for a day of the year calendar.
+let popDay=null;
+function renderPop(){if(!popDay)return;$("popTitle").textContent=popDay.toLocaleDateString(LOC[lang],{weekday:"long",day:"numeric",month:"long",year:"numeric"});$("popBody").innerHTML=dayHTML(popDay)}
+function openPop(k){popDay=parse(k);ensureRange(popDay,addD(popDay,1));renderPop();$("pop").hidden=false;$("popClose").focus()}
+function closePop(){popDay=null;$("pop").hidden=true}
+function greet(){const now=new Date(),h=now.getHours();$("hi").textContent=t(h<12?"morning":h<18?"afternoon":"evening")+(whoKnown?", "+NAME[me]:"");
+  $("sub").textContent=now.toLocaleDateString(LOC[lang],{weekday:"long",day:"numeric",month:"long"});
+  const cur=whoAt(+now),ho=handover(+now),W=$("nowWho");W.textContent=NAME[cur];W.style.color=cur==="rafa"?"var(--rk)":"var(--ek)";
+  $("nowLine").textContent=ho?`${t("until")} ${new Date(ho.at).toLocaleString(LOC[lang],{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${t("then")} ${NAME[ho.who]}`:"";
+  week();
+  let R=0,E=0;const m=now.getMonth(),yr=now.getFullYear();for(let d=new Date(yr,m,1);d.getMonth()===m;d.setDate(d.getDate()+1)){whoOn(d).who==="rafa"?R++:E++}
+  $("cardNightsL").textContent=t("nightsIn")+" "+now.toLocaleDateString(LOC[lang],{month:"long"});
+  $("cardNights").innerHTML=`<span style="color:var(--rk)">Rafa ${R}</span> <span class="mut" style="font-weight:400">·</span> <span style="color:var(--ek)">Elo ${E}</span>`;
+  $("cardNightsBar").innerHTML=`<span style="flex:${R};height:6px;border-radius:3px;background:var(--r)"></span><span style="flex:${E};height:6px;border-radius:3px;background:var(--e);opacity:.6"></span>`;
+  const today=ymd(now),nx=HOL.find(x=>x.e>=today);if(nx){const hs=holState(nx);$("cardHolT").textContent=hName(nx);const sp=$("cardHolS");sp.textContent=t(hs.st)+" · "+until(nx.s);sp.style.color=hs.st==="planned"?"var(--rk)":"var(--pk)";$("cardHol").dataset.go=hs.st==="planned"&&hs.rel[0]?"r:"+hs.rel[0].id:"h:"+nx.k}}
+
+// A day where the boys change homes: left half = who has them in the morning, right half = who has them that night.
+function splitBg(d,eve,hol){const y=d.getFullYear(),mo=d.getMonth(),dd=d.getDate(),m=whoAt(new Date(y,mo,dd,8).getTime());if(!m||m===eve)return"";
+  // Find the handover minute between 08:00 and 20:00, so the tile is cut where it happens in the day: top = before, bottom = after.
+  let t=8*60;while(t<20*60&&whoAt(new Date(y,mo,dd,0,t).getTime())!==eve)t+=15;const p=(t/1440*100).toFixed(1),c=w=>w==="rafa"?"var(--rt)":"var(--et)";
+  return` style="background-image:${hol?"linear-gradient(to top,var(--p) 3px,transparent 3px),":""}linear-gradient(to bottom,${c(m)} ${p}%,${c(eve)} ${p}%)"`}
+function months(){const wd=[...Array(7)].map((_,i)=>new Date(2027,0,4+i).toLocaleDateString(LOC[lang],{weekday:"narrow"}));const today=ymd(new Date());
+  let h="";for(let m=0;m<12;m++){const f=new Date(2027,m,1);let cells=wd.map(x=>`<span class="h">${x}</span>`).join("")+"<span></span>".repeat((f.getDay()+6)%7);let R=0,E=0;
+    for(let d=new Date(f);d.getMonth()===m;d.setDate(d.getDate()+1)){const w=whoOn(d),k=ymd(d);w.who==="rafa"?R++:E++;
+      const s=sel.includes(k)||(sel.length===2&&k>sel[0]&&k<sel[1]);
+      cells+=`<span class="d ${w.who==="rafa"?"R":"E"}${w.chg?" chg":""}${w.pen?" pen":""}${s?" sel":""}${k===today?" today":""}${inHol(k)?" hl":""}"${splitBg(d,w.who,inHol(k))} role="button" tabindex="0" data-d="${k}" aria-label="${k}, ${NAME[w.who]}">${d.getDate()}</span>`}
+    h+=`<div class="mo"><h3>${esc(f.toLocaleDateString(LOC[lang],{month:"long"}))}</h3><div class="cal">${cells}</div><div class="cnt"><span style="color:var(--rk)">R ${R}</span><span style="color:var(--ek)">E ${E}</span></div></div>`}
+  $("months").innerHTML=h}
+
+function segChips(r){return(r.segments||[]).map(s=>`<span class="chip ${s.who==="rafa"?"cR":"cE"}">${NAME[s.who]} · ${esc(fmtDT(s.start))} → ${esc(fmtDT(s.end))}</span>`).join("")}
+function card(r,st){const a=r.approvals||{},mine=!!a[me];let acts="";
+  const id=esc(r.id),o=other(me),mailB=`<button data-a="mail" data-id="${id}"><i class="ti ti-mail" aria-hidden="true"></i> ${t("mailTo")} ${NAME[o]}</button>`,editB=`<button data-a="counter" data-id="${id}"><i class="ti ti-calendar-event" aria-hidden="true"></i> ${t("edit")}</button>`;
+  if(st==="pending"&&!mine)acts=`<button class="pri" data-a="approve" data-id="${id}">${t("approve")}</button>${editB}<button data-a="decline" data-id="${id}">${t("decline")}</button>`;
+  else if(st==="pending")acts=editB+mailB;
+  else if(st==="open")acts=`<button class="pri" data-a="counter" data-id="${id}">${t("propose")}</button>`;
+  else if(st==="agreed"){const P=pushedFor(r,me);acts=(P&&P.rev===(r.rev||0)?`<span class="chip cG"><i class="ti ti-calendar-check" aria-hidden="true"></i> ${t("inCal")}</span>`:`<button data-a="push" data-id="${id}"><i class="ti ti-calendar-plus" aria-hidden="true"></i> ${t("toCal")}</button>`)+editB}
+  const bso=r.bso?`<span class="chip cG">${t("bso")}: ${esc(t(r.bso))}</span>`:"";
+  const rng=r.range?`<p class="mut" style="font-size:14px;margin:4px 0">${esc(fmtD(r.range[0]))} → ${esc(fmtD(r.range[1]))}</p>`:"";
+  const q=r.question?`<div class="q"><span class="mut">${NAME[r.from]||""} ${t("asks")}:</span> ${esc(r.question)}</div>`:"";
+  const wait=st==="pending"&&mine?`<span class="chip cP">${t(other(me)==="elo"?"waitingElo":"waitingRafa")}</span>`:"";
+  const hist=(r.history||[]).map(x=>`<div>${esc(new Date(x.at).toLocaleDateString(LOC[lang],{day:"numeric",month:"short"}))} · ${NAME[x.who]||""} ${esc(t(x.action))}${x.note?" — "+esc(x.note):""}</div>`).join("");
+  return`<details class="req glass" id="r-${esc(r.id)}" data-id="${esc(r.id)}"${openCards.has(r.id)?" open":""}><summary><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3>${esc(r.title)}</h3><span style="display:flex;gap:6px;align-items:center">${wait}<i class="ti ti-chevron-down car" aria-hidden="true"></i></span></div>${rng}</summary><div class="segl">${segChips(r)}${bso}</div>${q}<div class="acts">${acts}</div><p class="msg" aria-live="polite" id="m-${esc(r.id)}">${esc(notes[r.id]||"")}</p>${hist?`<details class="hist"><summary>${t("history")}</summary>${hist}</details>`:""}</details>`}
+
+function side(){if(!db){$("side").innerHTML=`<div class="glass" style="padding:14px 16px">${t("noDb")}</div>`;return}
+  const first=r=>r.segments&&r.segments[0]?r.segments[0].start:(r.range?r.range[0]:"9");
+  const s=[...reqs].sort((a,b)=>first(a)<first(b)?-1:1);
+  const g={you:[],them:[],open:[],agreed:[],declined:[]};
+  for(const r of s){const st=status(r);if(st==="pending")((r.approvals||{})[me]?g.them:g.you).push(card(r,st));else if(st==="open")g.open.push(card(r,st));else g[st].push(card(r,st))}
+  const sec=(key,ti,ic,arr,cls)=>`<details class="grp fold" data-g="${key}"${openGroups.has(key)?" open":""}><summary><h2><i class="ti ti-${ic}" aria-hidden="true"></i>${ti} <span class="chip ${cls}">${arr.length}</span><i class="ti ti-chevron-down car" aria-hidden="true"></i></h2></summary>${arr.join("")||`<p class="empty">${t("none")}</p>`}</details>`;
+  const setC=`<details class="glass" style="padding:12px 16px"><summary style="cursor:pointer;font-weight:600"><i class="ti ti-settings" aria-hidden="true"></i> ${t("setTitle")}</summary><label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px"><input type="checkbox" data-s="autoCal" style="width:20px;min-height:20px;margin-top:2px"${st8(me,"autoCal")?" checked":""}> ${t("autoCal")}</label><label style="display:flex;gap:10px;align-items:flex-start;margin-top:8px;font-size:14px"><input type="checkbox" data-s="inviteMe" style="width:20px;min-height:20px;margin-top:2px"${st8(me,"inviteMe")?" checked":""}> ${t("inviteMe")}</label><p class="mut" style="font-size:12px;margin:8px 0 0">${t("setNote")}</p></details>`;
+  $("side").innerHTML=setC+sec("you",t("waitYou"),"bell",g.you,"cP")+sec("them",t("waitOther")+" "+NAME[other(me)],"clock",g.them,"cG")+sec("open",t("open"),"calendar-question",g.open,"cG")+sec("agreed",t("agreed"),"circle-check",g.agreed,"cR")+(g.declined.length?sec("declined",t("declined"),"circle-x",g.declined,"cN"):"")}
+
+function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll(".lang button[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+  const o=$("fBso").options;o[1].text=t("yes");o[2].text=t("no");o[3].text=t("some")}
+function render(){i18n();greet();actions();months();side();if(draft)drawForm()}
+
+function segRow(s,i){return`<div class="seg" data-i="${i}"><div><label for="w${i}">${t("who")}</label><select id="w${i}" data-f="who"><option value="rafa"${s.who==="rafa"?" selected":""}>Rafa</option><option value="elo"${s.who==="elo"?" selected":""}>Elo</option></select></div>
+  <div><label for="sd${i}">Start</label><div class="dt"><input type="date" id="sd${i}" data-f="sd" value="${esc(s.start.split("T")[0])}"><input type="time" id="st${i}" data-f="st" value="${esc(s.start.split("T")[1]||"")}" aria-label="Start time"></div></div>
+  <div><label for="ed${i}">End</label><div class="dt"><input type="date" id="ed${i}" data-f="ed" value="${esc(s.end.split("T")[0])}"><input type="time" id="et${i}" data-f="et" value="${esc(s.end.split("T")[1]||"")}" aria-label="End time"></div></div>
+  <button data-rm="${i}" aria-label="Remove part"${draft.segments.length<2?" disabled":""}><i class="ti ti-trash" aria-hidden="true"></i></button></div>`}
+function drawForm(){const b=$("formBox");b.hidden=false;$("formTitle").textContent=t(editing?"counterTitle":"newTitle");$("formSend").textContent=t(editing?"sendCounter":"send");
+  if(document.activeElement&&b.contains(document.activeElement)&&document.activeElement.closest("#segs"))return;
+  $("fTitle").value=draft.title;$("fBso").value=draft.bso||"";$("fQ").value=draft.question||"";$("segs").innerHTML=draft.segments.map(segRow).join("");snap()}
+function openForm(r,range){editing=r?r.id:null;const s0=range?range[0]:ymd(new Date(Math.max(Date.now(),+new Date(2027,0,1)))),s1=range?range[1]:s0;
+  draft=r?{title:r.title,bso:r.bso||"",question:"",segments:(r.segments&&r.segments.length?r.segments:[{who:me,start:(r.range?r.range[0]:s0)+"T12:15",end:(r.range?r.range[1]:s1)+"T16:00"}]).map(x=>({...x}))}
+    :{title:"",bso:"",question:"",segments:[{who:other(me),start:s0+"T12:15",end:s1+"T16:00"}]};
+  $("fErr").textContent="";drawForm();$("formBox").scrollIntoView({behavior:"smooth",block:"start"});$("fTitle").focus({preventScroll:true})}
+function closeForm(){draft=null;editing=null;$("formBox").hidden=true;sel=[];months();snap()}
+function readForm(){draft.title=$("fTitle").value;draft.bso=$("fBso").value;draft.question=$("fQ").value;
+  document.querySelectorAll("#segs .seg").forEach(row=>{const i=+row.dataset.i,s=draft.segments[i],v=f=>row.querySelector(`[data-f=${f}]`).value;s.who=v("who");s.start=v("sd")+"T"+(v("st")||"00:00");s.end=v("ed")+"T"+(v("et")||"23:55")})}
+function snap(){window.claude?.hot?.snapshot?.(()=>({draft,editing,lang}))}
+
+async function save(r){await db.doc("requests/"+r.id).set(r)}
+function log(r,action,note){r.history=[...(r.history||[]),{who:me,action,at:new Date().toISOString(),...(note?{note}:{})}]}
+async function submit(){readForm();const err=$("fErr");
+  if(!draft.title.trim()){err.textContent=t("errTitle");$("fTitle").focus();return}
+  if(draft.segments.some(s=>!s.start.split("T")[0]||!s.end.split("T")[0]||parse(s.end)<=parse(s.start))){err.textContent=t("errSeg");return}
+  err.textContent="";const prev=editing&&reqs.find(x=>x.id===editing);
+  const r=prev?JSON.parse(JSON.stringify(prev)):{id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),from:me,createdAt:new Date().toISOString(),history:[]};
+  if(prev&&status(prev)==="agreed"){r.prev={segments:prev.segments,bso:prev.bso||"",title:prev.title,rev:prev.rev||0}}
+  r.rev=(prev&&prev.rev||0)+1;
+  r.title=draft.title.trim();r.bso=draft.bso;r.segments=draft.segments;r.question=draft.question.trim()||(prev?prev.question:"");if(prev&&draft.question.trim())r.from=me;
+  const all=r.segments.flatMap(s=>[s.start.split("T")[0],s.end.split("T")[0]]).sort();r.range=[all[0],all[all.length-1]];
+  r.approvals={[me]:true,[other(me)]:false};r.status="active";log(r,prev?(prev.segments&&prev.segments.length?(r.prev?"edited":"countered"):"created"):"created");
+  const id=r.id;closeForm();openCards.add(id);try{await save(r);mail(r)}catch(e){notes[id]=String(e.message||e);side()}}
+
+async function act(a,id){const r0=reqs.find(x=>x.id===id);if(!r0)return;const r=JSON.parse(JSON.stringify(r0));
+  if(a==="counter"){openForm(r);return}
+  if(a==="approve"){r.approvals={...(r.approvals||{}),[me]:true};if(r.approvals.rafa&&r.approvals.elo)delete r.prev;log(r,"approved");await save(r);return}
+  if(a==="decline"){if(r.prev){Object.assign(r,{segments:r.prev.segments,bso:r.prev.bso,title:r.prev.title,rev:r.prev.rev,approvals:{rafa:true,elo:true}});delete r.prev;log(r,"declinedChange")}else{r.status="declined";log(r,"declinedA")}await save(r);return}
+  if(a==="push")return push(r,true);
+  if(a==="mail")return mail(r)}
+
+async function mcpCall(server,tool,input){const m=await window.claude?.use?.("mcp");if(!m)throw new Error("connector not available");
+  if(typeof m.callTool==="function"){const res=await m.callTool(server,tool,input);return res&&res.payload!==undefined?res.payload:res}
+  const s=await m.server(server);return s[tool](input)}
+const bsoNL={yes:"ja",no:"nee",some:"sommige dagen"},bsoEN={yes:"yes",no:"no",some:"some days"};
+function pushedFor(r,w){const p=r.pushed;return p&&typeof p==="object"?p[w]:null}
+const myCal=()=>me==="rafa"?RAFA_CAL:"primary";
+const CAL_SRV=()=>me==="rafa"?"Google Calendar eee2bcc3":"Google Calendar";
+function autoPush(){for(const r of reqs){if(status(r)!=="agreed"||busy.has(r.id)||!st8(me,"autoCal"))continue;const P=pushedFor(r,me);if(!P||P.rev!==(r.rev||0)){if(notes[r.id]&&notes[r.id].startsWith(t("calFail")))continue;push(JSON.parse(JSON.stringify(r)))}}}
+async function push(r,manual){if(busy.has(r.id))return;busy.add(r.id);const old=pushedFor(r,me);notes[r.id]=old?t("updating"):t("pushing");side();const ids=[],o=other(me);
+  try{if(old&&old.ids)for(const eid of old.ids){if(eid)try{await mcpCall(CAL_SRV(),"delete_event",{calendarId:myCal(),eventId:eid})}catch(_){}}
+    for(const s of r.segments){const inp={calendarId:myCal(),summary:`${NAME[s.who]} heeft de kids · ${r.title}`,startTime:s.start+":00",endTime:s.end+":00",description:`Afgesproken via Halfom.${r.bso?" BSO: "+bsoNL[r.bso]+".":""}`,colorId:s.who==="rafa"?"2":"9"};
+      if(st8(o,"inviteMe"))inp.attendees=[{email:MAIL[o]},{email:MAIL[me]}];
+      const res=await mcpCall(CAL_SRV(),"create_event",inp);ids.push(res&&res.id||"")}
+    const fresh=reqs.find(x=>x.id===r.id)||r,n=JSON.parse(JSON.stringify(fresh));n.pushed={...(typeof n.pushed==="object"&&n.pushed?n.pushed:{}),[me]:{rev:r.rev||0,ids}};log(n,"pushed");notes[r.id]="";await save(n)}
+  catch(e){notes[r.id]=t("calFail")+(e.message||e.code||e)}
+  finally{busy.delete(r.id);side()}}
+async function mail(r){const o=other(me),L=st8(o,"lang"),nl=L==="nl",pt=L==="pt",loc=LOC[L]||"en-GB";notes[r.id]=t("mailing");side();
+  const f=s=>parse(s).toLocaleString(loc,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  const lines=r.segments.map(s=>`• ${NAME[s.who]}: ${f(s.start)} → ${f(s.end)}`).join("\n");
+  const bs=r.bso?"\nBSO: "+(nl?bsoNL:bsoEN)[r.bso]:"";const q=r.question?`\n\n${nl?"Vraag":pt?"Pergunta":"Question"}: ${r.question}`:"";
+  const body=nl?`Hoi ${NAME[o]},\n\nIk heb een verzoek klaargezet in Halfom: ${r.title}\n\n${lines}${bs}${q}\n\nKun je het in Halfom goedkeuren of de datums wijzigen? Als we het eens zijn komt het vanzelf in de agenda.\n\nGroetjes,\n${NAME[me]}`
+    :pt?`Oi ${NAME[o]},\n\nDeixei um pedido no Halfom: ${r.title}\n\n${lines}${bs}${q}\n\nPode aprovar ou mudar as datas no Halfom? Quando combinarmos, entra na agenda automaticamente.\n\nBeijos,\n${NAME[me]}`
+    :`Hi ${NAME[o]},\n\nI've put a request in Halfom: ${r.title}\n\n${lines}${bs}${q}\n\nCan you approve it or change the dates in Halfom? Once we both agree it goes into the calendar automatically.\n\n${NAME[me]}`;
+  try{await mcpCall("Gmail","send_message",{to:[MAIL[o]],subject:"Halfom: "+r.title,body});notes[r.id]=t("mailed").replace("Elo",NAME[o]);const n=JSON.parse(JSON.stringify(reqs.find(x=>x.id===r.id)||r));log(n,"mailed");await save(n)}
+  catch(e){notes[r.id]=t("mailFail")+(e.message||e.code||e);side()}}
+
+
+const ORIG_THEME=document.documentElement.getAttribute("data-theme");
+function applyTheme(v){const r=document.documentElement;if(v==="light"||v==="dark")r.setAttribute("data-theme",v);else if(ORIG_THEME)r.setAttribute("data-theme",ORIG_THEME);else r.removeAttribute("data-theme");document.querySelectorAll(".theme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===v))}
+let theme="auto";try{theme=localStorage.getItem("kp-theme")||"auto"}catch(e){}applyTheme(theme);
+document.querySelector(".theme").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;theme=b.dataset.th;try{localStorage.setItem("kp-theme",theme)}catch(_){}applyTheme(theme)});
+$("wkPrev").addEventListener("click",()=>step(-1));
+$("wkNext").addEventListener("click",()=>step(1));
+$("wkToday").addEventListener("click",()=>{focus=new Date();focus.setHours(0,0,0,0);renderNow()});
+document.querySelector(".vseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;renderNow()});
+const dayOpen=e=>{const c=e.target.closest("[data-day]");if(!c)return;if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();focus=parse(c.dataset.day);view="day";renderNow()};
+$("nowWeek").addEventListener("click",dayOpen);$("nowWeek").addEventListener("keydown",dayOpen);
+$("nowWeek").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goTo(b.dataset.go)});
+$("months").addEventListener("click",e=>{const d=e.target.closest("[data-d]");if(d)openPop(d.dataset.d)});
+$("months").addEventListener("keydown",e=>{const d=e.target.closest("[data-d]");if(d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openPop(d.dataset.d)}});
+$("popClose").addEventListener("click",closePop);$("pop").addEventListener("click",e=>{if(e.target.id==="pop")closePop();const b=e.target.closest("[data-go]");if(b){closePop();goTo(b.dataset.go)}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&popDay)closePop()});
+$("cardAct").addEventListener("click",()=>{showAll=true;actions();$("actDet").open=true;$("actions").scrollIntoView({behavior:"smooth",block:"start"})});
+$("cardHol").addEventListener("click",e=>{const g=e.currentTarget.dataset.go;if(g)goTo(g)});
+document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(draft)readForm();lang=b.dataset.l;try{localStorage.setItem("kp-lang",lang)}catch(_){}if(db){settings[me]={...(settings[me]||{}),lang};db.doc("settings/"+me).set(settings[me]).catch(()=>{})}render()});
+$("newBtn").onclick=()=>openForm(null);$("formClose").onclick=closeForm;$("formCancel").onclick=closeForm;$("formSend").onclick=submit;
+$("addSeg").onclick=()=>{readForm();const l=draft.segments[draft.segments.length-1];draft.segments.push({who:other(l.who),start:l.end,end:l.end.split("T")[0]+"T23:55"});$("segs").innerHTML=draft.segments.map(segRow).join("");snap()};
+$("segs").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;readForm();draft.segments.splice(+b.dataset.rm,1);$("segs").innerHTML=draft.segments.map(segRow).join("");snap()});
+$("formBox").addEventListener("input",()=>{if(draft){readForm();snap()}});
+$("fTitle").addEventListener("input",()=>$("fErr").textContent="");
+$("actions").addEventListener("click",e=>{if(e.target.closest("#moreAct")){showAll=!showAll;actions();return}const b=e.target.closest("[data-go]");if(b)goTo(b.dataset.go)});
+$("side").addEventListener("toggle",e=>{const d=e.target;if(d.dataset.id)d.open?openCards.add(d.dataset.id):openCards.delete(d.dataset.id);else if(d.dataset.g)d.open?openGroups.add(d.dataset.g):openGroups.delete(d.dataset.g)},true);
+$("side").addEventListener("change",async e=>{const k=e.target.dataset&&e.target.dataset.s;if(!k||!db)return;settings[me]={...(settings[me]||{}),[k]:e.target.checked};try{await db.doc("settings/"+me).set(settings[me])}catch(_){}if(k==="autoCal"&&e.target.checked)autoPush()});
+$("side").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(b)act(b.dataset.a,b.dataset.id)});
+// A day with a pending or unplanned request opens that request first; other days start a new one.
+function pendingOn(k){const at=parse(k+"T20:00");return reqs.find(r=>{const st=status(r);if(st==="open")return r.range&&r.range[0]<=k&&k<=r.range[1];if(st!=="pending")return false;return r.segments.some(s=>parse(s.start)<=at&&at<parse(s.end))||(r.range&&r.range[0]<=k&&k<=r.range[1])})}
+function pick(k){const pr=pendingOn(k);if(pr){sel=[];months();goTo("r:"+pr.id);return}if(sel.length!==1)sel=[k];else{sel=[sel[0],k].sort();openForm(null,sel)}months()}
+
+function start(data){if(data&&data.lang)lang=data.lang;render();if(data&&data.draft){draft=data.draft;editing=data.editing||null;drawForm()}
+  // Start everything at once: shared data, who is viewing, calendar. A guest's identity can take long, so it never blocks the data.
+  const slow=setTimeout(()=>{if(!reqs.length){const m=`<div class="glass" style="padding:14px 16px;font-size:14px"><b>${esc(t("slowT"))}</b><p class="mut" style="margin:6px 0 0">${esc(t("slowTip"))}</p></div>`;$("side").innerHTML=m}},12000);
+  const dbP=Promise.resolve(window.claude?.use?.("db")).catch(()=>null),uP=Promise.resolve(window.claude?.use?.("user")).catch(()=>null);
+  uP.then(async u=>{try{if(u){const o=await u.isOwner();me=o?"rafa":"elo";whoKnown=true}}catch(e){}render();loadActs()});
+  dbP.then(d=>{db=d;if(!db){clearTimeout(slow);side();return}
+    db.collection("requests").onSnapshot(s=>{clearTimeout(slow);reqs=s.docs.map(d=>({id:d.id,...d.data()}));greet();actions();months();side();autoPush()},err=>{clearTimeout(slow);$("side").innerHTML=`<div class="glass" style="padding:14px 16px">${esc(err.message||err)}</div>`});
+    db.collection("settings").onSnapshot(s=>{for(const d of s.docs)settings[d.id]=d.data();let ls=null;try{ls=localStorage.getItem("kp-lang")}catch(_){}if(!ls&&settings[me]&&settings[me].lang){lang=settings[me].lang;render()}else side()},()=>{});
+    greet()});}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
