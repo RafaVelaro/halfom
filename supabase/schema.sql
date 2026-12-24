@@ -43,3 +43,14 @@ insert into members (email, family_id, role, name) values
   ('rafalizi.77@gmail.com', 'lizi', 'rafa', 'Rafa'),
   ('degraafelodie@gmail.com', 'lizi', 'elo', 'Elo')
   on conflict (email) do nothing;
+
+-- Phones that turned on notifications (one row per phone).
+create table if not exists push_subs (
+  endpoint text primary key,
+  email text not null references members(email) on delete cascade,
+  family_id text not null references families(id) on delete cascade,
+  sub jsonb not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subs_email on push_subs(email);
+alter table push_subs enable row level security;

@@ -1,20 +1,7 @@
 // The signed-in parent's own Google Calendar: POST {tool, input} with list_events, create_event or delete_event.
 // The page was written for Claude's calendar connector, so inputs and answers keep that shape.
-import { route, send, body, member, accessToken, amsterdamToIso, httpError, TZ } from "./_lib.js";
-
-const API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
-
-async function google(m, method, url, payload) {
-  const tok = await accessToken(m);
-  const r = await fetch(url, {
-    method, headers: { Authorization: `Bearer ${tok}`, ...(payload ? { "Content-Type": "application/json" } : {}) },
-    body: payload ? JSON.stringify(payload) : undefined,
-  });
-  if (r.status === 204 || r.status === 410) return {};
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw httpError(r.status === 401 || r.status === 403 ? 409 : 502, j.error?.message || `Google Calendar error ${r.status}`);
-  return j;
-}
+import { route, send, body, member, amsterdamToIso, httpError, TZ } from "./_lib.js";
+import { google, EVENTS as API } from "./_calendar.js";
 
 export default route(async (req, res) => {
   if (req.method !== "POST") throw httpError(405, "Method not allowed");

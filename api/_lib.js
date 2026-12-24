@@ -130,6 +130,24 @@ function supabaseStore() {
     async putDoc(familyId, path, data, by) {
       check(await (await sb()).from("docs").upsert({ family_id: familyId, path, data, updated_by: by, updated_at: new Date().toISOString() }));
     },
+    async getDoc(familyId, path) {
+      const row = check(await (await sb()).from("docs").select("data").eq("family_id", familyId).eq("path", path).maybeSingle());
+      return row ? row.data : null;
+    },
+    async familyTokens(familyId) {
+      return check(await (await sb()).from("members").select("*").eq("family_id", familyId));
+    },
+    async addSub(m, sub) {
+      check(await (await sb()).from("push_subs").upsert({ endpoint: sub.endpoint, email: m.email, family_id: m.family_id, sub }));
+    },
+    async removeSub(endpoint, email) {
+      let q = (await sb()).from("push_subs").delete().eq("endpoint", endpoint);
+      if (email) q = q.eq("email", email);
+      check(await q);
+    },
+    async subsFor(email) {
+      return check(await (await sb()).from("push_subs").select("endpoint,sub").eq("email", email));
+    },
   };
 }
 export function memoryStore(seed = {}) {
@@ -146,6 +164,12 @@ export function memoryStore(seed = {}) {
     async saveTokens(email, t) { const m = members.get(email); if (m) Object.assign(m, { access_token_enc: seal(t.access_token), access_expires_at: new Date(Date.now() + 3e6).toISOString(), ...(t.refresh_token ? { refresh_token_enc: seal(t.refresh_token) } : {}) }); },
     async listDocs(f, c) { return [...docs].filter(([k]) => k.startsWith(`${f}:${c}/`)).map(([k, v]) => ({ path: k.slice(f.length + 1), data: v.data, updated_at: v.at })); },
     async putDoc(f, p, data) { docs.set(`${f}:${p}`, { data, at: new Date().toISOString() }); },
+    async getDoc(f, p) { const d = docs.get(`${f}:${p}`); return d ? d.data : null; },
+    async familyTokens(f) { return [...members.values()].filter(m => m.family_id === f); },
+    subs: new Map(),
+    async addSub(m, sub) { this.subs.set(sub.endpoint, { email: m.email, sub }); },
+    async removeSub(e, email) { const x = this.subs.get(e); if (x && (!email || x.email === email)) this.subs.delete(e); },
+    async subsFor(email) { return [...this.subs].filter(([, v]) => v.email === email).map(([endpoint, v]) => ({ endpoint, sub: v.sub })); },
   };
 }
 export function useStore(s) { _store = s; }

@@ -52,3 +52,33 @@ test("Amsterdam times across clock changes", async () => {
   assert.equal(amsterdamToIso("2027-01-15T08:00"), "2027-01-15T07:00:00.000Z");
 });
 test.after(() => server.close());
+
+test("approving on the server adds it to calendars at once, and an old copy can't wipe that", async () => {
+  const c = await login("elo");
+  const { docs } = await (await j(c, "/api/db?c=requests")).json();
+  const hw = docs.find(d => /HOT WHEELS/.test(d.data.title));
+  const r = structuredClone(hw.data);
+  r.approvals = { ...r.approvals, elo: true };
+  r.history = [...r.history, { who: "elo", action: "approved", at: new Date().toISOString() }];
+  const before = calls.filter(x => x.method === "POST").length;
+  assert.equal((await j(c, "/api/db", { path: `requests/${hw.id}`, data: r })).status, 200);
+  const made = calls.filter(x => x.method === "POST").slice(before);
+  assert.equal(made.length, 1, "Rafa's calendar gets it (his default is on); Elo's is off by default");
+  assert.match(made[0].body.summary, /Elo heeft de kids · HOT WHEELS/);
+  const after = (await (await j(c, "/api/db?c=requests")).json()).docs.find(d => d.id === hw.id).data;
+  assert.equal(after.pushed.rafa.rev, 1);
+  // The page saves a stale copy without "pushed": the server keeps it and does not add the event twice.
+  const stale = structuredClone(r); delete stale.pushed; stale.history.push({ who: "elo", action: "mailed", at: new Date().toISOString() });
+  await j(c, "/api/db", { path: `requests/${hw.id}`, data: stale });
+  assert.equal(calls.filter(x => x.method === "POST").length, before + 1);
+  const kept = (await (await j(c, "/api/db?c=requests")).json()).docs.find(d => d.id === hw.id).data;
+  assert.ok(kept.pushed.rafa.ids.length);
+});
+test("notifications name what the other parent did", async () => {
+  const { whatHappened } = await import("../api/_sync.js");
+  assert.equal(whatHappened(null, { history: [{ who: "rafa", action: "created" }] }, "rafa"), "created");
+  assert.equal(whatHappened({ history: [1] }, { history: [1, { who: "elo", action: "countered" }] }, "elo"), "changed");
+  assert.equal(whatHappened({ history: [1] }, { history: [1, { who: "elo", action: "mailed" }] }, "elo"), null);
+  const r = await fetch(base + "/api/push", { headers: { cookie: await login("rafa") } });
+  assert.deepEqual(await r.json(), { key: null }); // no keys set here: the switch says "not set up yet"
+});

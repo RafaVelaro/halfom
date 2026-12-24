@@ -56,6 +56,37 @@
   const caps = { db, user, mcp };
   window.claude = { use: async (name) => { try { await me; } catch { return null; } return caps[name] || null; } };
 
+  // The server adds agreed changes to the calendars and sends notifications, so the page doesn't have to.
+  window.HALFOM = { serverSync: true, pushOn: false, pushMsg: "" };
+
+  // Phone notifications: a switch in "My calendar" settings turns them on for this phone.
+  const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+  const lang = () => (localStorage.getItem("kp-lang") || navigator.language || "en").slice(0, 2);
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isiOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+  const reg = "serviceWorker" in navigator ? navigator.serviceWorker.register("/sw.js").catch(() => null) : Promise.resolve(null);
+  const setMsg = k => { window.HALFOM.pushMsg = k; const el = document.getElementById("pushMsg"); if (el) el.textContent = k && window.HALFOM_T ? window.HALFOM_T(k) : ""; };
+  reg.then(async r => { try { const sub = r && await r.pushManager.getSubscription(); window.HALFOM.pushOn = Boolean(sub); const el = document.getElementById("pushT"); if (el) el.checked = Boolean(sub); } catch {} });
+  document.addEventListener("change", async e => {
+    if (e.target.id !== "pushT") return;
+    const box = e.target, on = box.checked;
+    try {
+      const r = await reg;
+      if (!r || !("PushManager" in window) || (isiOS && !standalone())) { box.checked = false; return setMsg("pushHint"); }
+      if (on) {
+        const { key } = await api("/api/push");
+        if (!key) { box.checked = false; return setMsg("pushNo"); }
+        if ((await Notification.requestPermission()) !== "granted") { box.checked = false; return setMsg("pushHint"); }
+        const sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+        await api("/api/push", { method: "POST", body: JSON.stringify({ sub: sub.toJSON(), test: lang() }) });
+      } else {
+        const sub = await r.pushManager.getSubscription();
+        if (sub) { await api("/api/push", { method: "DELETE", body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); }
+      }
+      window.HALFOM.pushOn = on; setMsg("");
+    } catch (err) { console.error(err); box.checked = window.HALFOM.pushOn; setMsg("pushHint"); }
+  });
+
   // A small sign-out link at the bottom of the page.
   addEventListener("DOMContentLoaded", () => {
     const a = document.createElement("a");

@@ -32,7 +32,7 @@ for (const e of ["rafalizi.77@gmail.com", "degraafelodie@gmail.com"]) await lib.
 try { for (const d of JSON.parse(await readFile(join(root, "test/seed.json"), "utf8"))) await lib.store().putDoc("lizi", d.path, d.data); } catch {}
 
 const routes = {};
-for (const p of ["me", "db", "cal", "mail", "auth/logout", "cron/monthly"]) routes["/api/" + p] = (await import(`../api/${p}.js`)).default;
+for (const p of ["me", "db", "cal", "mail", "push", "auth/logout", "cron/monthly"]) routes["/api/" + p] = (await import(`../api/${p}.js`)).default;
 const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 export const server = http.createServer(async (req, res) => {
