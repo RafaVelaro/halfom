@@ -82,3 +82,24 @@ test("notifications name what the other parent did", async () => {
   const r = await fetch(base + "/api/push", { headers: { cookie: await login("rafa") } });
   assert.deepEqual(await r.json(), { key: null }); // no keys set here: the switch says "not set up yet"
 });
+
+test("calendar: edit keeps the rest of the event, all-day ends the next day, and others' events stay theirs", async () => {
+  const c = await login("rafa");
+  let r = await j(c, "/api/cal", { tool: "update_event", input: { eventId: "shared1", summary: "Voetbal Denver", startTime: "2027-01-09T11:30:00", endTime: "2027-01-09T12:30:00" } });
+  assert.equal(r.status, 200);
+  const put = calls.at(-1);
+  assert.equal(put.method, "PUT");
+  assert.equal(put.body.description, "keep me");
+  assert.equal(put.body.start.dateTime, "2027-01-09T11:30:00");
+  assert.match(put.url, /sendUpdates=all/);
+  r = await j(c, "/api/cal", { tool: "update_event", input: { eventId: "mine12", summary: "Studiedag", allDay: true, startDate: "2027-03-01", endDate: "2027-03-01" } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(calls.at(-1).body.start, { date: "2027-03-01" });
+  assert.deepEqual(calls.at(-1).body.end, { date: "2027-03-02" });
+  assert.match(calls.at(-1).url, /sendUpdates=none/);
+  assert.equal((await j(c, "/api/cal", { tool: "update_event", input: { eventId: "theirs1", summary: "x", startTime: "2027-01-09T11:30:00", endTime: "2027-01-09T12:30:00" } })).status, 403);
+  assert.equal((await j(c, "/api/cal", { tool: "update_event", input: { eventId: "mine12", summary: "x", startTime: "2027-01-09T12:30:00", endTime: "2027-01-09T11:30:00" } })).status, 400);
+  r = await (await j(c, "/api/cal", { tool: "create_event", input: { summary: "Tandarts", allDay: true, startDate: "2027-02-03", description: "Toegevoegd via Halfom." } })).json();
+  assert.ok(r.id);
+  assert.deepEqual(calls.at(-1).body.end, { date: "2027-02-04" });
+});

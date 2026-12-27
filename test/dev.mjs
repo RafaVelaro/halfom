@@ -22,6 +22,10 @@ globalThis.fetch = async (url, opts = {}) => {
     calls.push({ method: opts.method, url: u, body: opts.body && JSON.parse(opts.body) });
     if (opts.method === "POST") return new Response(JSON.stringify({ id: "ev" + nextId++ }), { status: 200 });
     if (opts.method === "DELETE") return new Response(null, { status: 204 });
+    if (opts.method === "PUT") return new Response(opts.body, { status: 200 });
+    const one = /\/events\/([^?/]+)/.exec(u);
+    if (one) return new Response(JSON.stringify({ id: one[1], summary: "Voetbal Denver", description: "keep me",
+      organizer: { self: one[1] !== "theirs1" }, attendees: one[1] === "shared1" ? [{ email: "degraafelodie@gmail.com" }] : [] }), { status: 200 });
     const sample = JSON.parse(await readFile(join(root, "test/events.json"), "utf8").catch(() => '{"items":[]}'));
     return new Response(JSON.stringify({ timeZone: "Europe/Amsterdam", ...sample }), { status: 200 });
   }
